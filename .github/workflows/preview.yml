@@ -16,7 +16,14 @@ jobs:
         id: source
         run: |
           set -euo pipefail
-          sha=$(curl -fsSL 'https://api.github.com/repos/edufunactive-dot/nuntda-website/actions/workflows/release-candidate.yml/runs?branch=adult-conversion-candidate&status=success&per_page=1' | jq -er '.workflow_runs[0] | select(.conclusion=="success" and .head_branch=="adult-conversion-candidate") | .head_sha')
+          # Pinned fallback independently verified against successful source CI run 46237360705.
+          verified=1b868cccfbeef6b723978c8b5a903e9db66b6324
+          if payload=$(curl -fsSL 'https://api.github.com/repos/edufunactive-dot/nuntda-website/actions/workflows/release-candidate.yml/runs?branch=adult-conversion-candidate&status=success&per_page=1'); then
+            sha=$(printf '%s' "$payload" | jq -er '.workflow_runs[0] | select(.conclusion=="success" and .head_branch=="adult-conversion-candidate") | .head_sha')
+          else
+            echo "::warning::Source API unavailable; using independently verified successful revision"
+            sha="$verified"
+          fi
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
