@@ -19,8 +19,8 @@ jobs:
         id: source
         run: |
           set -euo pipefail
-          # Pinned fallback independently verified against successful source CI run 46271442189.
-          verified=8c81845726ce7dc39f3e8858a928cd5a5e42f0d2
+          # Pinned fallback independently verified against successful source CI run 46273884974.
+          verified=85138c35ef4fd1e032c9a061672dafb8ada2ca13
           if payload=$(curl -fsSL 'https://api.github.com/repos/edufunactive-dot/nuntda-website/actions/workflows/release-candidate.yml/runs?branch=adult-conversion-candidate&status=success&per_page=1'); then
             sha=$(printf '%s' "$payload" | jq -er '.workflow_runs[0] | select(.conclusion=="success" and .head_branch=="adult-conversion-candidate") | .head_sha')
           else
